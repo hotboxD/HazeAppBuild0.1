@@ -1,0 +1,26 @@
+export const theme = {
+  colors: {
+    bg: '#0B0D08',
+    bgElev: '#13150E',
+    surface: '#1A1D14',
+    surfaceElev: '#23261B',
+    border: 'rgba(230, 221, 199, 0.08)',
+    borderStrong: 'rgba(230, 221, 199, 0.16)',
+    text: '#F2EEE3',
+    textMuted: '#A09A87',
+    textFaint: '#6A6556',
+    amber: '#D4A574',
+    amberBright: '#E8B977',
+    sage: '#9FB58A',
+    dusk: '#9A71B8',
+    cream: '#E6DDC7',
+  },
+  font: {
+    display: 'Fraunces_600SemiBold',
+    displayItalic: 'Fraunces_500Medium_Italic',
+    displayBold: 'Fraunces_700Bold',
+    body: 'DMSans_400Regular',
+    bodyMedium: 'DMSans_500Medium',
+    bodyBold: 'DMSans_700Bold',
+  },
+};

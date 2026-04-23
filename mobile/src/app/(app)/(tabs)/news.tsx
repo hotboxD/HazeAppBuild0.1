@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { Clock, ExternalLink } from "lucide-react-native";
+import { useRouter } from "expo-router";
 import { api } from "@/lib/api/api";
 import { theme } from "@/lib/theme";
 
@@ -32,6 +33,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 export default function NewsScreen() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
+  const router = useRouter();
 
   const { data: articles = [], isLoading } = useQuery({
     queryKey: ["news", activeCategory],
@@ -119,9 +121,9 @@ export default function NewsScreen() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, gap: 14 }}>
-          {featured ? <FeaturedCard article={featured} /> : null}
+          {featured ? <FeaturedCard article={featured} onPress={() => router.push(`/news-article?id=${featured.id}` as any)} /> : null}
           {rest.map((a) => (
-            <ArticleCard key={a.id} article={a} />
+            <ArticleCard key={a.id} article={a} onPress={() => router.push(`/news-article?id=${a.id}` as any)} />
           ))}
         </ScrollView>
       )}
@@ -129,10 +131,11 @@ export default function NewsScreen() {
   );
 }
 
-const FeaturedCard = ({ article }: { article: Article }) => {
+const FeaturedCard = ({ article, onPress }: { article: Article; onPress: () => void }) => {
   const catColor = CATEGORY_COLORS[article.category] ?? theme.colors.amber;
   return (
     <Pressable
+      onPress={onPress}
       className="active:opacity-90 overflow-hidden rounded-3xl"
       style={{
         height: 340,
@@ -211,10 +214,11 @@ const FeaturedCard = ({ article }: { article: Article }) => {
   );
 };
 
-const ArticleCard = ({ article }: { article: Article }) => {
+const ArticleCard = ({ article, onPress }: { article: Article; onPress: () => void }) => {
   const catColor = CATEGORY_COLORS[article.category] ?? theme.colors.amber;
   return (
     <Pressable
+      onPress={onPress}
       className="active:opacity-80"
       style={{
         flexDirection: "row",

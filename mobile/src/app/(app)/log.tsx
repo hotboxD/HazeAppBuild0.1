@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getStrainById, STRAINS } from "@/lib/data/strains";
 import { useJournalStore } from "@/lib/state/journal-store";
 import { useSession } from "@/lib/auth/use-session";
+import { useGuestStore } from "@/lib/state/guest-store";
 import { api } from "@/lib/api/api";
 import { theme } from "@/lib/theme";
 import { StarRating } from "@/components/StarRating";
@@ -30,6 +31,7 @@ export default function LogScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
+  const isGuest = useGuestStore((s) => s.isGuest);
   const addEntry = useJournalStore((s) => s.addEntry);
 
   const [strainSearch, setStrainSearch] = useState("");
@@ -156,6 +158,30 @@ export default function LogScreen() {
               <X size={22} color={theme.colors.textMuted} strokeWidth={1.75} />
             </Pressable>
           </View>
+
+          {/* Guest banner */}
+          {(isGuest || !session?.user) ? (
+            <Pressable
+              onPress={() => router.replace("/sign-in" as any)}
+              style={{
+                marginHorizontal: 20,
+                marginTop: 14,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+                borderRadius: 14,
+                backgroundColor: `${theme.colors.amber}18`,
+                borderWidth: 0.5,
+                borderColor: theme.colors.amber,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+              }}>
+              <Text style={{ flex: 1, color: theme.colors.amber, fontFamily: theme.font.body, fontSize: 13, lineHeight: 18 }}>
+                You're browsing as a guest. Sign in to log strains and leave reviews.
+              </Text>
+              <Text style={{ color: theme.colors.amber, fontFamily: theme.font.bodyBold, fontSize: 12 }}>Sign in</Text>
+            </Pressable>
+          ) : null}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -388,7 +414,13 @@ export default function LogScreen() {
             {/* Submit */}
             <Pressable
               testID="submit-log"
-              onPress={() => submitLog()}
+              onPress={() => {
+                if (isGuest || !session?.user) {
+                  router.replace("/sign-in" as any);
+                  return;
+                }
+                submitLog();
+              }}
               disabled={isPending || !selectedStrainId}
               style={{
                 height: 56,
@@ -408,7 +440,7 @@ export default function LogScreen() {
                     fontFamily: theme.font.bodyBold,
                     fontSize: 16,
                   }}>
-                  {!selectedStrainId ? "Select a strain to log" : "Save to Journal"}
+                  {!selectedStrainId ? "Select a strain to log" : (isGuest || !session?.user) ? "Sign in to save" : "Save to Journal"}
                 </Text>
               )}
             </Pressable>

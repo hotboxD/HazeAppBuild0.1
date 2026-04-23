@@ -8,6 +8,7 @@ import { ChevronLeft } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { authClient } from "@/lib/auth/auth-client";
 import { useInvalidateSession } from "@/lib/auth/use-session";
+import { useGuestStore } from "@/lib/state/guest-store";
 import { theme } from "@/lib/theme";
 
 export default function VerifyOTPScreen() {
@@ -31,6 +32,7 @@ export default function VerifyOTPScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        useGuestStore.getState().setGuest(false);
         await invalidateSession();
       }
     } catch {

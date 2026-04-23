@@ -27,6 +27,8 @@ type DBReview = {
 
 type FollowCounts = { followers: number; following: number };
 
+type FollowingUser = { id: string; name: string; image: string | null; handle: string | null };
+
 export default function UserProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -51,6 +53,12 @@ export default function UserProfileScreen() {
   const { data: reviews = [], isLoading: reviewsLoading } = useQuery({
     queryKey: ["user-reviews", id],
     queryFn: () => api.get<DBReview[]>(`/api/reviews/user/${id}`),
+  });
+
+  const { data: followingUsers = [] } = useQuery({
+    queryKey: ["user-following", id],
+    queryFn: () => api.get<FollowingUser[]>(`/api/users/${id}/following`),
+    enabled: !!id,
   });
 
   const { mutate: toggleFollow, isPending: followPending } = useMutation({
@@ -81,30 +89,25 @@ export default function UserProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+      {/* Sticky back button - OUTSIDE ScrollView */}
+      <SafeAreaView edges={["top"]} style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <Pressable
+          onPress={() => router.back()}
+          style={{
+            marginLeft: 20,
+            marginTop: 8,
+            width: 40, height: 40, borderRadius: 20,
+            backgroundColor: "rgba(0,0,0,0.35)",
+            alignItems: "center", justifyContent: "center",
+            borderWidth: 0.5, borderColor: theme.colors.border,
+          }}>
+          <ChevronLeft size={22} color={theme.colors.cream} />
+        </Pressable>
+      </SafeAreaView>
+
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        <View style={{ height: 180 }}>
-          <View
-            style={{
-              position: "absolute",
-              top: 0, left: 0, right: 0, bottom: 0,
-              backgroundColor: "#2A1F0F",
-            }}
-          />
-          <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
-            <Pressable
-              onPress={() => router.back()}
-              style={{
-                marginLeft: 20,
-                marginTop: 8,
-                width: 40, height: 40, borderRadius: 20,
-                backgroundColor: "rgba(0,0,0,0.35)",
-                alignItems: "center", justifyContent: "center",
-                borderWidth: 0.5, borderColor: theme.colors.border,
-              }}>
-              <ChevronLeft size={22} color={theme.colors.cream} />
-            </Pressable>
-          </SafeAreaView>
-        </View>
+        {/* Colored header band — stays inside ScrollView for visual effect */}
+        <View style={{ height: 180, backgroundColor: "#2A1F0F" }} />
 
         <View style={{ paddingHorizontal: 20, marginTop: -48 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
@@ -271,6 +274,42 @@ export default function UserProfileScreen() {
             })}
           </View>
         )}
+
+        {/* Following section */}
+        {followingUsers.length > 0 ? (
+          <>
+            <Text
+              style={{
+                color: theme.colors.textMuted, fontFamily: theme.font.bodyMedium,
+                fontSize: 10, letterSpacing: 2,
+                marginTop: 28, marginBottom: 12, marginLeft: 20,
+              }}>
+              FOLLOWING · {followingUsers.length}
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}>
+              {followingUsers.map((u) => (
+                <Pressable
+                  key={u.id}
+                  onPress={() => router.push(`/user/${u.id}` as any)}
+                  style={{ alignItems: "center", gap: 6, width: 60 }}>
+                  <Image
+                    source={{ uri: u.image ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=1A1C14&color=D4A574&size=200` }}
+                    style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.colors.border }}
+                  />
+                  <Text
+                    style={{ color: theme.colors.textMuted, fontFamily: theme.font.body, fontSize: 11, textAlign: "center" }}
+                    numberOfLines={1}>
+                    {u.name?.split(" ")[0]}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );

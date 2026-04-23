@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, Bookmark, Check, Plus } from 'lucide-react-native';
+import { ChevronLeft, Bookmark, Check, Plus, Sparkles } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { formatDistanceToNow } from 'date-fns';
 import { getStrainById } from '@/lib/data/strains';
@@ -45,7 +45,48 @@ export default function StrainDetailScreen() {
   };
 
   return (
-    <View className="flex-1" style={{ backgroundColor: theme.colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+      {/* Sticky back/bookmark overlay - OUTSIDE ScrollView */}
+      <SafeAreaView edges={['top']} style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 }}>
+          <Pressable
+            onPress={() => router.back()}
+            className="active:opacity-70"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: 'rgba(11,13,8,0.5)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 0.5,
+              borderColor: theme.colors.border,
+            }}>
+            <ChevronLeft size={22} color={theme.colors.cream} />
+          </Pressable>
+          <Pressable
+            onPress={onWatch}
+            className="active:opacity-70"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: isWatched ? theme.colors.amber : 'rgba(11,13,8,0.5)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 0.5,
+              borderColor: isWatched ? theme.colors.amber : theme.colors.border,
+            }}>
+            <Bookmark
+              size={18}
+              color={isWatched ? theme.colors.bg : theme.colors.cream}
+              fill={isWatched ? theme.colors.bg : 'transparent'}
+              strokeWidth={1.75}
+            />
+          </Pressable>
+        </View>
+      </SafeAreaView>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 140 }}>
@@ -57,48 +98,10 @@ export default function StrainDetailScreen() {
             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
           />
 
-          <SafeAreaView edges={['top']} style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-            <View className="flex-row justify-between px-5 pt-2">
-              <Pressable
-                onPress={() => router.back()}
-                className="active:opacity-70"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: 'rgba(11,13,8,0.5)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: 0.5,
-                  borderColor: theme.colors.border,
-                }}>
-                <ChevronLeft size={22} color={theme.colors.cream} />
-              </Pressable>
-              <Pressable
-                onPress={onWatch}
-                className="active:opacity-70"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: isWatched ? theme.colors.amber : 'rgba(11,13,8,0.5)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: 0.5,
-                  borderColor: isWatched ? theme.colors.amber : theme.colors.border,
-                }}>
-                <Bookmark
-                  size={18}
-                  color={isWatched ? theme.colors.bg : theme.colors.cream}
-                  fill={isWatched ? theme.colors.bg : 'transparent'}
-                  strokeWidth={1.75}
-                />
-              </Pressable>
-            </View>
-          </SafeAreaView>
-
           <View className="absolute bottom-0 left-0 right-0 px-5 pb-6">
-            <StrainBadge type={strain.type} />
+            <Pressable onPress={() => router.push(`/strain-filter?filterType=type&value=${encodeURIComponent(strain.type)}` as any)}>
+              <StrainBadge type={strain.type} />
+            </Pressable>
             <Text
               style={{
                 color: theme.colors.text,
@@ -161,7 +164,7 @@ export default function StrainDetailScreen() {
         <Section title="Effects">
           <View className="flex-row flex-wrap" style={{ gap: 8, paddingHorizontal: 20 }}>
             {strain.effects.map((e) => (
-              <Chip key={e} label={e} />
+              <Chip key={e} label={e} onPress={() => router.push(`/strain-filter?filterType=effect&value=${encodeURIComponent(e)}` as any)} />
             ))}
           </View>
         </Section>
@@ -169,7 +172,7 @@ export default function StrainDetailScreen() {
         <Section title="Flavor Notes">
           <View className="flex-row flex-wrap" style={{ gap: 8, paddingHorizontal: 20 }}>
             {strain.flavors.map((f) => (
-              <Chip key={f} label={f} variant="sage" />
+              <Chip key={f} label={f} variant="sage" onPress={() => router.push(`/strain-filter?filterType=flavor&value=${encodeURIComponent(f)}` as any)} />
             ))}
           </View>
         </Section>
@@ -177,7 +180,7 @@ export default function StrainDetailScreen() {
         <Section title="Terpenes">
           <View className="flex-row flex-wrap" style={{ gap: 8, paddingHorizontal: 20 }}>
             {strain.terpenes.map((t) => (
-              <Chip key={t} label={t} variant="dusk" />
+              <Chip key={t} label={t} variant="dusk" onPress={() => router.push(`/strain-filter?filterType=terpene&value=${encodeURIComponent(t)}` as any)} />
             ))}
           </View>
         </Section>
@@ -267,6 +270,29 @@ export default function StrainDetailScreen() {
             </View>
           </Section>
         ) : null}
+
+        {/* Recommend a Strain button */}
+        <View style={{ paddingHorizontal: 20, marginTop: 28 }}>
+          <Pressable
+            onPress={() => router.push('/strain-recommend' as any)}
+            className="active:opacity-75"
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              height: 48,
+              borderRadius: 24,
+              borderWidth: 0.5,
+              borderColor: theme.colors.dusk,
+              backgroundColor: `${theme.colors.dusk}15`,
+            }}>
+            <Sparkles size={16} color={theme.colors.dusk} strokeWidth={1.75} />
+            <Text style={{ color: theme.colors.dusk, fontFamily: theme.font.bodyMedium, fontSize: 14 }}>
+              Recommend a Strain
+            </Text>
+          </Pressable>
+        </View>
       </ScrollView>
 
       <SafeAreaView edges={['bottom']} style={{ position: 'absolute', bottom: 0, left: 0, right: 0 }}>
@@ -327,16 +353,17 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   </View>
 );
 
-const Chip = ({ label, variant = 'amber' }: { label: string; variant?: 'amber' | 'sage' | 'dusk' }) => {
+const Chip = ({ label, variant = 'amber', onPress }: { label: string; variant?: 'amber' | 'sage' | 'dusk'; onPress?: () => void }) => {
   const color =
     variant === 'sage' ? theme.colors.sage : variant === 'dusk' ? theme.colors.dusk : theme.colors.amber;
   return (
-    <View
-      className="rounded-full px-3.5 py-1.5"
+    <Pressable
+      onPress={onPress}
+      className="rounded-full px-3.5 py-1.5 active:opacity-70"
       style={{
         backgroundColor: theme.colors.surface,
         borderWidth: 0.5,
-        borderColor: theme.colors.border,
+        borderColor: onPress ? color : theme.colors.border,
       }}>
       <Text
         style={{
@@ -346,7 +373,7 @@ const Chip = ({ label, variant = 'amber' }: { label: string; variant?: 'amber' |
         }}>
         {label}
       </Text>
-    </View>
+    </Pressable>
   );
 };
 

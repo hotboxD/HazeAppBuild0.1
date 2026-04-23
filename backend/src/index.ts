@@ -7,6 +7,8 @@ import { auth } from "./auth";
 import { followsRouter } from "./routes/follows";
 import { reviewsRouter } from "./routes/reviews";
 import { newsRouter } from "./routes/news";
+import { usersRouter } from "./routes/users";
+import { strainRecommendationsRouter } from "./routes/strain-recommendations";
 
 const app = new Hono<{
   Variables: {
@@ -66,6 +68,8 @@ app.get("/api/me", (c) => {
 app.route("/api/follows", followsRouter);
 app.route("/api/reviews", reviewsRouter);
 app.route("/api/news", newsRouter);
+app.route("/api/users", usersRouter);
+app.route("/api/strain-recommendations", strainRecommendationsRouter);
 
 const port = Number(process.env.PORT) || 3000;
 

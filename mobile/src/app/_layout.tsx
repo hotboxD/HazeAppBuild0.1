@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useFonts } from "expo-font";
 import { useSession } from "@/lib/auth/use-session";
+import { useGuestStore } from "@/lib/state/guest-store";
 import { View } from "react-native";
 import { theme } from "@/lib/theme";
 
@@ -21,17 +22,22 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav({ colorScheme }: { colorScheme: "light" | "dark" | null | undefined }) {
   const { data: session, isLoading } = useSession();
+  const isGuest = useGuestStore((s) => s.isGuest);
 
   if (isLoading) return null;
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>
-        <Stack.Protected guard={!!session?.user}>
+        <Stack.Protected guard={!!session?.user || isGuest}>
           <Stack.Screen name="(app)" />
+          <Stack.Screen name="strain-filter" />
+          <Stack.Screen name="strain-recommend" options={{ presentation: "formSheet", sheetAllowedDetents: [0.75, 1.0], sheetGrabberVisible: true, headerShown: false }} />
+          <Stack.Screen name="news-article" />
+          <Stack.Screen name="profile/edit" options={{ presentation: "formSheet", sheetAllowedDetents: [0.75, 1.0], sheetGrabberVisible: true, headerShown: false }} />
         </Stack.Protected>
 
-        <Stack.Protected guard={!session?.user}>
+        <Stack.Protected guard={!session?.user && !isGuest}>
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="verify-otp" />
         </Stack.Protected>

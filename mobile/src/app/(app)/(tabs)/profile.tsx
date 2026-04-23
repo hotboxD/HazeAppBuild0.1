@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { LogOut, ChevronRight } from "lucide-react-native";
+import { LogOut, ChevronRight, Settings } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
@@ -73,7 +73,17 @@ export default function ProfileScreen() {
             style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
           />
           <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingRight: 20, paddingTop: 8 }}>
+            <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", paddingRight: 20, paddingTop: 8, gap: 10 }}>
+              <Pressable
+                onPress={() => router.push("/profile/edit" as any)}
+                style={{
+                  width: 36, height: 36, borderRadius: 18,
+                  backgroundColor: "rgba(0,0,0,0.35)",
+                  alignItems: "center", justifyContent: "center",
+                  borderWidth: 0.5, borderColor: theme.colors.border,
+                }}>
+                <Settings size={16} color={theme.colors.cream} strokeWidth={1.75} />
+              </Pressable>
               <Pressable
                 onPress={handleSignOut}
                 style={{

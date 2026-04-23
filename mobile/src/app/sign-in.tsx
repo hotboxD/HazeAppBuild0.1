@@ -7,6 +7,7 @@ import { Mail, ArrowRight, Chrome } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { authClient } from "@/lib/auth/auth-client";
 import { useInvalidateSession } from "@/lib/auth/use-session";
+import { useGuestStore } from "@/lib/state/guest-store";
 import { theme } from "@/lib/theme";
 
 export default function SignInScreen() {
@@ -17,6 +18,12 @@ export default function SignInScreen() {
   const invalidateSession = useInvalidateSession();
 
   const hasGoogle = Boolean(process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID);
+
+  const handleGuestMode = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    useGuestStore.getState().setGuest(true);
+    router.replace("/(app)" as any);
+  };
 
   const handleSendOTP = async () => {
     const trimmed = email.trim();
@@ -49,6 +56,7 @@ export default function SignInScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+      useGuestStore.getState().setGuest(false);
       await invalidateSession();
     } catch {
       setError("Google sign-in failed. Try again.");
@@ -239,13 +247,35 @@ export default function SignInScreen() {
               ) : null}
             </View>
 
+            <Pressable
+              testID="guest-mode-button"
+              onPress={handleGuestMode}
+              style={{
+                height: 50,
+                borderRadius: 25,
+                borderWidth: 0.5,
+                borderColor: theme.colors.border,
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 12,
+              }}>
+              <Text
+                style={{
+                  color: theme.colors.textMuted,
+                  fontFamily: theme.font.bodyMedium,
+                  fontSize: 14,
+                }}>
+                Continue as Guest
+              </Text>
+            </Pressable>
+
             <Text
               style={{
                 color: theme.colors.textFaint,
                 fontFamily: theme.font.body,
                 fontSize: 12,
                 textAlign: "center",
-                marginTop: 24,
+                marginTop: 16,
                 lineHeight: 18,
               }}>
               By continuing you agree to our Terms of Service.{"\n"}

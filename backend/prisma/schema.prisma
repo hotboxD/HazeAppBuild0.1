@@ -8,21 +8,25 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  bio           String?
-  handle        String?   @unique
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  reviews       Review[]
-  followers     Follow[]  @relation("UserFollowing")
-  following     Follow[]  @relation("UserFollowers")
-  watchlist     Watchlist[]
+  id                    String                 @id
+  name                  String
+  email                 String                 @unique
+  emailVerified         Boolean                @default(false)
+  image                 String?
+  bio                   String?
+  handle                String?                @unique
+  firstName             String?
+  lastName              String?
+  phoneNumber           String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  sessions              Session[]
+  accounts              Account[]
+  reviews               Review[]
+  followers             Follow[]               @relation("UserFollowing")
+  following             Follow[]               @relation("UserFollowers")
+  watchlist             Watchlist[]
+  strainRecommendations StrainRecommendation[]
 }
 
 model Session {
@@ -94,4 +98,18 @@ model Watchlist {
   createdAt DateTime @default(now())
 
   @@unique([userId, strainId])
+}
+
+model StrainRecommendation {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  strainName  String
+  strainType  String?
+  thcRange    String?
+  cbdRange    String?
+  effects     String?
+  description String?
+  submittedAt DateTime @default(now())
+  status      String   @default("pending")
 }

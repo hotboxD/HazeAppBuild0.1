@@ -1,10 +1,10 @@
-import React from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
-import { Plus, TrendingUp, Flame } from 'lucide-react-native';
+import { Plus, TrendingUp, Flame, Star, Lightbulb, X } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
 import { FeedItem } from '@/components/FeedItem';
@@ -22,6 +22,7 @@ type DBReview = {
 
 export default function FeedScreen() {
   const router = useRouter();
+  const [showMenu, setShowMenu] = useState(false);
   const featured = getFeaturedStrains();
   const trending = STRAINS.slice(0, 6).sort((a, b) => b.reviewCount - a.reviewCount);
 
@@ -31,13 +32,77 @@ export default function FeedScreen() {
     staleTime: 1000 * 60 * 2,
   });
 
-  const goLog = () => {
+  const openMenu = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setShowMenu(true);
+  };
+
+  const goReview = () => {
+    setShowMenu(false);
     router.push('/log' as any);
+  };
+
+  const goRecommend = () => {
+    setShowMenu(false);
+    router.push('/strain-recommend' as any);
   };
 
   return (
     <View className="flex-1" style={{ backgroundColor: theme.colors.bg }}>
+      {/* Action Sheet Modal */}
+      <Modal visible={showMenu} transparent animationType="fade" onRequestClose={() => setShowMenu(false)}>
+        <Pressable
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}
+          onPress={() => setShowMenu(false)}>
+          <Pressable onPress={() => null}>
+            <SafeAreaView edges={['bottom']} style={{ backgroundColor: theme.colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 0.5, borderColor: theme.colors.border }}>
+              <View style={{ padding: 20 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                  <Text style={{ color: theme.colors.textMuted, fontFamily: theme.font.bodyMedium, fontSize: 10, letterSpacing: 2 }}>
+                    WHAT WOULD YOU LIKE TO DO?
+                  </Text>
+                  <Pressable onPress={() => setShowMenu(false)} style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.bgElev, alignItems: 'center', justifyContent: 'center' }}>
+                    <X size={14} color={theme.colors.textMuted} strokeWidth={2} />
+                  </Pressable>
+                </View>
+                <Pressable
+                  testID="review-strain-button"
+                  onPress={goReview}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 14,
+                    backgroundColor: theme.colors.amber, borderRadius: 18,
+                    padding: 18, marginBottom: 12,
+                  }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(11,13,8,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+                    <Star size={20} color={theme.colors.bg} strokeWidth={2} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.colors.bg, fontFamily: theme.font.bodyBold, fontSize: 16 }}>Review a Strain</Text>
+                    <Text style={{ color: 'rgba(11,13,8,0.6)', fontFamily: theme.font.body, fontSize: 13, marginTop: 2 }}>Log your experience with a strain</Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  testID="recommend-strain-button"
+                  onPress={goRecommend}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 14,
+                    backgroundColor: theme.colors.bgElev, borderRadius: 18,
+                    padding: 18, borderWidth: 0.5, borderColor: theme.colors.border,
+                  }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+                    <Lightbulb size={20} color={theme.colors.sage} strokeWidth={2} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.colors.text, fontFamily: theme.font.bodyBold, fontSize: 16 }}>Recommend a New Strain</Text>
+                    <Text style={{ color: theme.colors.textMuted, fontFamily: theme.font.body, fontSize: 13, marginTop: 2 }}>Suggest a strain to add to our database</Text>
+                  </View>
+                </Pressable>
+              </View>
+            </SafeAreaView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       <SafeAreaView edges={['top']} style={{ backgroundColor: theme.colors.bg }}>
         <View className="flex-row items-end justify-between px-5 pt-2">
           <View>
@@ -62,7 +127,7 @@ export default function FeedScreen() {
           </View>
           <Pressable
             testID="log-button"
-            onPress={goLog}
+            onPress={openMenu}
             className="active:opacity-80"
             style={{
               width: 44,

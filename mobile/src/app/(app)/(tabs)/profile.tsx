@@ -3,12 +3,13 @@ import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { LogOut, ChevronRight, Settings } from "lucide-react-native";
+import { LogOut, ChevronRight, Settings, LogIn } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useSession, useInvalidateSession } from "@/lib/auth/use-session";
 import { authClient } from "@/lib/auth/auth-client";
+import { useGuestStore } from "@/lib/state/guest-store";
 import { useJournalStore } from "@/lib/state/journal-store";
 import { getStrainById, StrainType } from "@/lib/data/strains";
 import { MOCK_USERS } from "@/lib/data/users";
@@ -50,10 +51,19 @@ export default function ProfileScreen() {
     return e[0][1] > 0 ? e[0][0] : null;
   }, [stats]);
 
+  const isGuest = useGuestStore((s) => s.isGuest);
+  const setGuest = useGuestStore((s) => s.setGuest);
+
   const handleSignOut = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await authClient.signOut();
     await invalidateSession();
+  };
+
+  const handleSignIn = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setGuest(false);
+    router.replace("/sign-in" as any);
   };
 
   const user = session?.user;
@@ -74,29 +84,47 @@ export default function ProfileScreen() {
           />
           <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", paddingRight: 20, paddingTop: 8, gap: 10 }}>
-              <Pressable
-                onPress={() => router.push("/profile/edit" as any)}
-                style={{
-                  width: 36, height: 36, borderRadius: 18,
-                  backgroundColor: "rgba(0,0,0,0.35)",
-                  alignItems: "center", justifyContent: "center",
-                  borderWidth: 0.5, borderColor: theme.colors.border,
-                }}>
-                <Settings size={16} color={theme.colors.cream} strokeWidth={1.75} />
-              </Pressable>
-              <Pressable
-                onPress={handleSignOut}
-                style={{
-                  flexDirection: "row", alignItems: "center", gap: 6,
-                  paddingHorizontal: 14, paddingVertical: 8, borderRadius: 100,
-                  backgroundColor: "rgba(0,0,0,0.35)",
-                  borderWidth: 0.5, borderColor: theme.colors.border,
-                }}>
-                <LogOut size={14} color={theme.colors.cream} strokeWidth={1.75} />
-                <Text style={{ color: theme.colors.cream, fontFamily: theme.font.bodyMedium, fontSize: 12 }}>
-                  Sign out
-                </Text>
-              </Pressable>
+              {!isGuest ? (
+                <Pressable
+                  onPress={() => router.push("/profile/edit" as any)}
+                  style={{
+                    width: 36, height: 36, borderRadius: 18,
+                    backgroundColor: "rgba(0,0,0,0.35)",
+                    alignItems: "center", justifyContent: "center",
+                    borderWidth: 0.5, borderColor: theme.colors.border,
+                  }}>
+                  <Settings size={16} color={theme.colors.cream} strokeWidth={1.75} />
+                </Pressable>
+              ) : null}
+              {isGuest ? (
+                <Pressable
+                  onPress={handleSignIn}
+                  style={{
+                    flexDirection: "row", alignItems: "center", gap: 6,
+                    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 100,
+                    backgroundColor: theme.colors.amber,
+                    borderWidth: 0,
+                  }}>
+                  <LogIn size={14} color={theme.colors.bg} strokeWidth={1.75} />
+                  <Text style={{ color: theme.colors.bg, fontFamily: theme.font.bodyBold, fontSize: 12 }}>
+                    Sign in
+                  </Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={handleSignOut}
+                  style={{
+                    flexDirection: "row", alignItems: "center", gap: 6,
+                    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 100,
+                    backgroundColor: "rgba(0,0,0,0.35)",
+                    borderWidth: 0.5, borderColor: theme.colors.border,
+                  }}>
+                  <LogOut size={14} color={theme.colors.cream} strokeWidth={1.75} />
+                  <Text style={{ color: theme.colors.cream, fontFamily: theme.font.bodyMedium, fontSize: 12 }}>
+                    Sign out
+                  </Text>
+                </Pressable>
+              )}
             </View>
           </SafeAreaView>
         </View>
